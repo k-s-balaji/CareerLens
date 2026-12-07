@@ -79,6 +79,24 @@ def get_saved_jobs(path, role, max_age_hours=24):
         for row in rows
     ]
 
+def get_all_jobs(path):
+    """Every saved job from every search, with no age limit. A job saved under two searches is returned once."""
+    with closing(open_database(path)) as conn:
+        rows = conn.execute("SELECT * FROM jobs").fetchall()
+
+    jobs = {}
+    for row in rows:
+        if row["job_id"] in jobs:
+            continue
+        jobs[row["job_id"]] = {
+            "id": row["job_id"],
+            "title": row["title"],
+            "company": row["company"],
+            "description": row["description"],
+            "link": row["link"],
+            "tags": row["tags"] or "",
+        }
+    return list(jobs.values())
 
 def save_analysis(path, roles, resume_skills, counts):
     with closing(open_database(path)) as conn:
