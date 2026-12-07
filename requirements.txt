@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+requests
+pandas
+numpy
+scikit-learn
+beautifulsoup4
+pymupdf
+torch
+transformers
+streamlit
+pytest
+httpx
