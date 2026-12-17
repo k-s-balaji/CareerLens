@@ -1,92 +1,112 @@
-# CareerLens: A resume-based job finder
+# 🔍 CareerLens: A resume-based job finder
 
-Upload your resume and get live jobs ranked by how well your skills match, the skills you should learn next, and the roles that fit you. Type the roles you want, or leave the box empty to search with the skills found in your resume.
-
-**Tools used:** FastAPI, Streamlit, SQLite, Hugging Face Transformers, PyTorch, Scikit-learn, Pandas, PyMuPDF, Pytest, Docker.
+Upload your resume and see live remote jobs, the skills you are missing, and what to learn next.
 
 ## Screenshots
 
-**Home screen**
+**Home**
 
 ![Home screen](screenshots/Home.png)
 
-**Analyzing a resume with a target role**
+**Analyzing**
 
 ![Analyzing a resume](screenshots/Analyzing.png)
 
-**Results: ranked jobs, missing skills and groups**
+**Results**
 
 ![Results](screenshots/Result.png)
 
-## What you get
+## Features
 
-- **Jobs tab:** one table of ranked jobs with the missing skills, years asked and an Apply link. Filter by experience and download the table as CSV. A ❗ before a skill means the job requires it.
-- **Groups:** 🟢 Apply Now (70% or more of the skills), 🟡 Quick Upskill (2 or fewer missing), 🔴 Long-Term Target (bigger gap, or more than 3 years asked).
-- **Skills to Learn tab:** the skills missing most often across your 50 best-matching jobs.
-- **Roles tab:** how closely your resume matches each role, with a colored dot and a bar.
+- **Jobs:** one table with missing skills, years asked and an Apply link. Filter by experience or download it as CSV. ❗ marks a missing skill the job requires.
+- **Skills to Learn:** the skills most often missing from your 50 best-matching jobs.
+- **Roles:** how closely your skills match each role.
+- **Search with or without a role:** type the roles you want, or leave the box empty to search using the skills in your resume.
+
+## Job groups
+
+The rules are checked in this order:
+
+| Group | Rule |
+| --- | --- |
+| 🔴 Long-Term Target | Asks for more than 3 years |
+| 🟢 Apply Now | You have 70% or more of the skills |
+| 🟡 Quick Upskill | 2 or fewer skills missing |
+| 🔴 Long-Term Target | Everything else |
 
 ## How it works
 
-1. The resume (PDF or TXT) is read and its skills are found with a built-in skill list.
-2. Jobs come from the Himalayas job API. FastAPI saves them in SQLite for 24 hours, so a repeated search is fast.
-3. Each job is compared with your resume. Jobs are ordered by how many of their skills you have, with Sentence-BERT similarity as the tie-break.
-4. The Skills to Learn tab is built from the 50 best-matching jobs.
+1. Skills are read from your resume (PDF or TXT) using a built-in skill list.
+2. Jobs are fetched from the Himalayas job API and saved in SQLite for 24 hours.
+3. Jobs with senior-level titles and repeated jobs are removed.
+4. Each job gets a score from Sentence-BERT similarity, TF-IDF similarity and skill overlap. This score picks the 50 best matches used for skill advice.
+5. The jobs table is sorted by fewest missing skills. Jobs that list fewer than 4 skills are hidden.
 
-Limits: the required or optional skill detection uses simple text rules, and the score weights were chosen by hand, not measured.
+## Tech stack
 
-## Run it on your computer
+Python, FastAPI, Streamlit, SQLite, Hugging Face Transformers, PyTorch, Scikit-learn, Pandas, PyMuPDF, Pytest, Docker
 
-```
+## Run locally
+
+```bash
+git clone https://github.com/k-s-balaji/CareerLens.git
+cd CareerLens
 python -m venv venv
+# Windows (on Mac or Linux use: source venv/bin/activate)
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-On Mac or Linux, use `source venv/bin/activate` instead of the second line. Then open two terminals in the project folder.
+Start the backend:
 
-Terminal 1 (backend):
-
-```
+```bash
 uvicorn app.main:app
 ```
 
-Terminal 2 (screen):
+In a second terminal (with the same environment active), start the screen:
 
-```
+```bash
 streamlit run streamlit_app.py
 ```
 
-Open http://localhost:8501. The first search for a role can take a minute or more because the jobs are loaded page by page. After that it is saved and fast.
+Open http://localhost:8501. The first search can take a minute or more.
 
-If the database shows "database is locked", keep the project outside a OneDrive folder, or set `DB_PATH` to a path outside it.
+If you see "database is locked", move the project out of OneDrive or set `DB_PATH` to another folder.
 
 ## Run with Docker
 
-```
+```bash
 docker compose up --build
 ```
 
 Then open http://localhost:8501.
 
-## Run the tests
+## Tests
 
-```
+```bash
 pytest
 ```
 
-The tests use fake job data, so they need no internet and no model download.
+The tests use fake job data, so they need no internet or model download.
 
-## Main files
+## Project structure
 
 ```
-streamlit_app.py     the screen
-app/main.py          FastAPI endpoints
-app/jobs_api.py      fetches jobs from Himalayas
-app/database.py      SQLite cache for jobs and saved vectors
-app/skills.py        built-in skill list
-app/scoring.py       job scoring and order
-app/gaps.py          missing skills and recommendations
+streamlit_app.py     screen
+app/main.py          API endpoints
+app/jobs_api.py      job fetching
+app/database.py      SQLite cache
+app/skills.py        skill list
+app/scoring.py       scoring and sorting
+app/planner.py       job groups
+app/gaps.py          missing skills
 app/table.py         table rows and filters
 app/settings.py      settings
-tests/               Pytest tests
+tests/               tests
 ```
+
+## Limitations
+
+- Results do not check which country a job is open to. Check the job post before applying.
+- Required and optional skills are detected with simple text rules.
+- Score weights were chosen by hand, not measured.
