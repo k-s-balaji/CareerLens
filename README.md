@@ -104,9 +104,3 @@ app/table.py         table rows and filters
 app/settings.py      settings
 tests/               tests
 ```
-
-## Limitations
-
-- Results do not check which country a job is open to. Check the job post before applying.
-- Required and optional skills are detected with simple text rules.
-- Score weights were chosen by hand, not measured.
