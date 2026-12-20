@@ -1,0 +1,26 @@
+Evaluation report
+Mode: leave-one-resume-out
+Resumes: Balaji_K_S_Resume, resume1, resume2
+Labelled jobs per resume: {'Balaji_K_S_Resume': 30, 'resume1': 30, 'resume2': 30}
+
+Formula | Precision@5 | Recall@5 | NDCG@5
+--- | --- | --- | ---
+current formula | 0.667 | 0.237 | 0.419
+semantic only | 0.600 | 0.222 | 0.351
+tfidf only | 0.600 | 0.209 | 0.366
+coverage only | 0.600 | 0.214 | 0.367
+tuned weights (tested on unseen resumes) | 0.600 | 0.214 | 0.298
+random order (average) | 0.493 | - | 0.279
+
+Fair comparison on the same unseen resumes (Balaji_K_S_Resume, resume1, resume2):
+current formula NDCG@5 0.419 vs tuned weights 0.298
+Per resume: tuned better on 1, same on 0, worse on 2
+Weights picked for each tested resume (semantic, tfidf, coverage):
+  Balaji_K_S_Resume: (0.1, 0.5, 0.4)
+  resume1: (0.0, 0.9, 0.1)
+  resume2: (0.4, 0.3, 0.3)
+
+Weights tuned on all labelled resumes (semantic, tfidf, coverage): (0.1, 0.5, 0.4)
+These were not tested on unseen data. To use them, set SCORE_WEIGHTS to these numbers.
+
+Warning: Only 3 resumes with labels. Results are indicative only; aim for 5 or more.

@@ -39,8 +39,26 @@ The rules are checked in this order:
 1. Skills are read from your resume (PDF or TXT) using a built-in skill list.
 2. Jobs are fetched from the Himalayas job API and saved in SQLite for 24 hours.
 3. Jobs with senior-level titles and repeated jobs are removed.
-4. Each job gets a score from Sentence-BERT similarity, TF-IDF similarity and skill overlap. This score picks the 50 best matches used for skill advice.
+4. Each job gets a score from Sentence-BERT similarity (50%), TF-IDF similarity (20%) and skill overlap (30%). This score picks the 50 best matches used for skill advice.
 5. The jobs table is sorted by fewest missing skills. Jobs that list fewer than 4 skills are hidden.
+
+## Evaluation
+
+The ranking was tested with leave-one-resume-out evaluation on 3 resumes, with 30 labelled jobs each (90 in total). Each job is labelled 0 (not relevant), 1 (partly relevant) or 2 (good fit for a fresher).
+
+| Formula | Precision@5 | NDCG@5 |
+| --- | --- | --- |
+| Current formula (50/20/30) | 0.667 | 0.419 |
+| Semantic only | 0.600 | 0.351 |
+| TF-IDF only | 0.600 | 0.366 |
+| Skill coverage only | 0.600 | 0.367 |
+| Tuned weights (tested on unseen resumes) | 0.600 | 0.298 |
+| Random order (average) | 0.493 | 0.279 |
+
+- The combined formula beat every single signal and beat random order.
+- Weights tuned on the other resumes did not do better on unseen resumes, so the hand-set weights were kept.
+
+The full output is in `eval/report.txt`.
 
 ## Tech stack
 
@@ -93,6 +111,8 @@ The tests use fake job data, so they need no internet or model download.
 
 ```
 streamlit_app.py     screen
+evaluate.py          ranking evaluation report
+eval/report.txt      saved evaluation results
 app/main.py          API endpoints
 app/jobs_api.py      job fetching
 app/database.py      SQLite cache
