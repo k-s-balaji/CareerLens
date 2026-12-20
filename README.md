@@ -122,5 +122,5 @@ app/planner.py       job groups
 app/gaps.py          missing skills
 app/table.py         table rows and filters
 app/settings.py      settings
-tests/               tests
+tests/               14 pytest tests (logic, and API with a fake job site)
 ```
